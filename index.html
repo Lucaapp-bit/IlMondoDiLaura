@@ -134,6 +134,20 @@
     aside#panel.open{transform:none}
     .hint{display:none}
   }
+  /* schermata di Natale: solo 24 e 25 dicembre 2026 */
+  #xmas{position:fixed;inset:0;z-index:100;overflow:auto;background:radial-gradient(circle at 50% 0%,#1f5c43 0%,#0f3326 55%,#081d17 100%);color:#fdf6e3;display:flex;padding:28px 18px;padding-top:calc(28px + env(safe-area-inset-top));text-align:center}
+  #xmas[hidden]{display:none}
+  #xmas .card{margin:auto;width:100%;max-width:440px;position:relative;z-index:1}
+  #xmas h2{font-family:var(--serif);font-weight:700;font-size:clamp(36px,10vw,50px);line-height:1.05;margin:4px 0 18px;color:#f4d58d}
+  #xmas .deco{font-size:1.6rem;letter-spacing:.35em}
+  #xmas figure{margin:0 auto 20px;background:#fffdf8;padding:10px;border-radius:18px;border:3px solid #d9a93f;box-shadow:0 24px 50px -20px #000;max-width:360px;transform:rotate(-1.2deg)}
+  #xmas img{display:block;width:100%;height:auto;border-radius:10px}
+  #xmas p{font-family:var(--serif);font-size:1.18rem;margin:0 0 14px}
+  #xmas .sign{font-style:italic;color:#f4d58d;font-size:1.3rem}
+  #xmas button{font:600 1rem var(--sans);cursor:pointer;background:#b3302a;color:#fff;border:2px solid #f4d58d;border-radius:99px;padding:13px 26px;margin:6px 0 12px}
+  #xmas .snow{position:fixed;top:-30px;color:#fff;pointer-events:none;animation:fall linear infinite}
+  @keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){#xmas .snow{display:none}}
 </style>
 </head>
 <body>
@@ -205,6 +219,16 @@
   <div id="gateMsg"></div>
   <button class="btn primary" id="gateBtn" style="width:100%">Apri la mappa</button>
 </div></div>
+<div id="xmas" role="dialog" aria-modal="true" aria-labelledby="xmasTitle" hidden>
+  <div class="card">
+    <div class="deco" aria-hidden="true">🎄✨🎁</div>
+    <h2 id="xmasTitle">Buon Natale,<br>mamma!</h2>
+    <figure><img data-src="img/natale.jpg" alt="Laura e Luca abbracciati di sera sul Bosforo, a Istanbul"></figure>
+    <p>Ti auguro un Natale pieno di calore, sorrisi e persone che ami, e tanti nuovi viaggi da segnare sulla tua mappa.</p>
+    <p class="sign">Ti voglio bene,<br>tuo figlio Luca ♥</p>
+    <button type="button" id="xmasClose">Apri la mia mappa 🌍</button>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script src="vendor/d3.min.js"></script>
@@ -527,6 +551,20 @@
   (function bday(){
     const d=new Date();
     if(d.getMonth()===11&&d.getDate()===27){const el=$('#greet');el.textContent='Buon compleanno, Laura! 🎂🎉';el.hidden=false}
+  })();
+  (function natale(){
+    const d=new Date();
+    if(!(d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)))return;
+    const box=$('#xmas'),img=box.querySelector('img');
+    img.src=img.dataset.src;
+    for(let i=0;i<28;i++){
+      const f=document.createElement('span');f.className='snow';f.textContent='❄';f.setAttribute('aria-hidden','true');
+      f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*14)+'px';f.style.opacity=.3+Math.random()*.6;
+      f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*14)+'s';
+      box.appendChild(f);
+    }
+    box.hidden=false;
+    $('#xmasClose').onclick=()=>{box.hidden=true;if($('#gate').classList.contains('on'))$('#gateIn').focus()};
   })();
   refresh();
   init();
