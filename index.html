@@ -89,6 +89,10 @@
   .eyebrow{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--visit);font-size:1.25rem;margin:0 0 4px}
   .mapcard{background:linear-gradient(180deg,#d9e8ea 0%,#c3d8dc 100%)}
   .graticule{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
+  .country.visited.v1{fill:#e3907b}
+  .country.visited.v1:hover{fill:#d87b64}
+  .country.visited.v3{fill:#7f2a1a;stroke:#571a0f}
+  .country.visited.v3:hover{fill:#6a2113}
   .country.want{fill:#ebc15a;stroke:#b38a22}
   .country.want:hover{fill:#dcae3f}
   .home circle{fill:#fff;stroke:var(--visit);stroke-width:2.5}
@@ -96,7 +100,7 @@
   .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 4px 0;font-size:.9rem;color:var(--muted)}
   .legend span{display:inline-flex;align-items:center;gap:7px}
   .legend .sw{width:14px;height:14px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
-  .legend .sw.v{background:var(--visit)} .legend .sw.w{background:#ebc15a}
+  .legend .sw.v{background:var(--visit)} .legend .sw.v1{background:#e3907b} .legend .sw.v3{background:#7f2a1a} .legend .sw.w{background:#ebc15a}
   .legend .sw.h{background:#fff;border:2.5px solid var(--visit);border-radius:50%}
   .status.want{background:#f6e7b8;color:#7a5a12}
   .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -181,7 +185,9 @@
   </div>
 
   <div class="legend">
-    <span><i class="sw v"></i>Dove sono stata</span>
+    <span><i class="sw v1"></i>Ci sono stata 1 volta</span>
+    <span><i class="sw v"></i>2 volte</span>
+    <span><i class="sw v3"></i>3 o più</span>
     <span><i class="sw w"></i>Mi piacerebbe andarci</span>
     <span><i class="sw h"></i>Roma, dove tutto è cominciato ♥</span>
     <span class="sync" id="sync" role="status">Connessione…</span>
@@ -424,7 +430,8 @@
     const all=Object.keys(data).filter(id=>byId.has(id));
     const ids=all.filter(id=>!isWant(id)),wish=all.filter(isWant);
     const byName=(a,b)=>byId.get(a).properties.n.localeCompare(byId.get(b).properties.n,'it');
-    paths.classed('visited',d=>{const e=data[String(d.id)];return !!e&&!e.want}).classed('want',d=>isWant(String(d.id)));
+    const times=d=>{const e=data[String(d.id)];return e&&!e.want?Math.max(1,(e.trips||[]).length):0};
+    paths.classed('visited',d=>times(d)>0).classed('v1',d=>times(d)===1).classed('v3',d=>times(d)>=3).classed('want',d=>isWant(String(d.id)));
     $('#count').textContent=ids.length;
     $('#countLbl').textContent=ids.length===1?'paese visitato':'paesi visitati';
     $('#pct').textContent='su '+TOTAL+' ('+Math.round(ids.length/TOTAL*100)+'%)';
@@ -527,7 +534,7 @@
       if(!confirm('Eliminare questo viaggio?'))return;
       data[current].trips.splice(+b.dataset.del,1);save();refresh();renderPanel();
     });
-    $('#btnAdd').onclick=()=>{data[current].trips.push(newTrip());save();renderPanel();
+    $('#btnAdd').onclick=()=>{data[current].trips.push(newTrip());save();refresh();renderPanel();
       const f=body.querySelectorAll('.trip');const last=f[f.length-1];last.scrollIntoView({behavior:'smooth',block:'center'});last.querySelector('.field').focus()};
     $('#btnRemove').onclick=()=>{
       if(!confirm('Togliere '+byId.get(current).properties.n+' dai paesi visitati? Si perderanno anche i ricordi che hai scritto.'))return;
